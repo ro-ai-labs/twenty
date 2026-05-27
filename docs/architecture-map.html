@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Twenty CRM — Architecture Map</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #1a1a1a;
+    --muted: #5e5e5e;
+    --border: #d9d9d9;
+    --link: #0a5fbf;
+    --code: #f0f0f0;
+    --scope-1: #e8f1ff;  /* frontend */
+    --scope-2: #e8f7ee;  /* backend core */
+    --scope-3: #fff4e0;  /* data layer */
+    --scope-4: #f3e8ff;  /* sdk/cli */
+    --scope-5: #fde8e8;  /* infra */
+    --scope-x: #e0f4f4;  /* cross-cutting */
+    --scope-1-bar: #1b66d1;
+    --scope-2-bar: #1f8a40;
+    --scope-3-bar: #b8761b;
+    --scope-4-bar: #6a2bbf;
+    --scope-5-bar: #b32424;
+    --scope-x-bar: #117070;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    padding: 0 24px 40px;
+    line-height: 1.5;
+  }
+  header.repo {
+    background: #1a1a1a;
+    color: #fafafa;
+    margin: 0 -24px 24px;
+    padding: 28px 32px;
+    border-bottom: 4px solid #444;
+  }
+  header.repo h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+  header.repo .meta {
+    color: #bbb;
+    font-size: 14px;
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  header.repo .meta strong { color: #fafafa; font-weight: 600; }
+  header.repo a { color: #80b3ff; }
+  nav.toc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  nav.toc a { margin-right: 16px; color: var(--link); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section.scope {
+    border-radius: 8px;
+    padding: 20px 24px 24px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+  }
+  section.scope.s1 { background: var(--scope-1); border-left: 6px solid var(--scope-1-bar); }
+  section.scope.s2 { background: var(--scope-2); border-left: 6px solid var(--scope-2-bar); }
+  section.scope.s3 { background: var(--scope-3); border-left: 6px solid var(--scope-3-bar); }
+  section.scope.s4 { background: var(--scope-4); border-left: 6px solid var(--scope-4-bar); }
+  section.scope.s5 { background: var(--scope-5); border-left: 6px solid var(--scope-5-bar); }
+  section.scope.sx { background: var(--scope-x); border-left: 6px solid var(--scope-x-bar); }
+  section.scope h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+  }
+  section.scope .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  thead { background: #f4f4f4; }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    vertical-align: top;
+    border-bottom: 1px solid #ececec;
+  }
+  th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+  td.module { font-weight: 600; white-space: nowrap; min-width: 160px; }
+  td.purpose { min-width: 220px; }
+  td.files { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+  td.files a { color: var(--link); text-decoration: none; word-break: break-all; }
+  td.files a:hover { text-decoration: underline; }
+  td.files .file-line { display: block; margin-bottom: 4px; }
+  td.patterns { font-size: 12px; color: #333; }
+  td.questions { font-size: 12px; color: var(--muted); font-style: italic; }
+  tr:last-child td { border-bottom: none; }
+  footer {
+    margin-top: 40px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  footer h3 { margin-top: 18px; margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+  footer h3:first-child { margin-top: 0; }
+  footer ul { margin: 0; padding-left: 20px; }
+  footer li { margin-bottom: 4px; }
+  footer .note {
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: #fff8e6;
+    border-left: 3px solid #d4a017;
+    font-size: 12px;
+    color: #5a4a1f;
+  }
+  footer .note code { background: #fff; padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header class="repo">
+  <h1>Twenty CRM — Architecture Map</h1>
+  <div class="meta">
+    <span><strong>Repo:</strong> <a href="https://github.com/ro-ai-labs/twenty">ro-ai-labs/twenty</a> (fork of twentyhq/twenty)</span>
+    <span><strong>License:</strong> AGPL-3.0 (mixed: GPL + Enterprise marked files)</span>
+    <span><strong>Languages:</strong> TypeScript, React, NestJS, GraphQL, SQL</span>
+    <span><strong>Workspace:</strong> Nx 22.5.4 + Yarn 4.13 (20 packages, ~31.6k TS/TSX files)</span>
+    <span><strong>Node:</strong> ^24.5.0</span>
+    <span><strong>Generated:</strong> 2026-05-27</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <strong>Scopes</strong>
+  <a href="#s1">1. Frontend</a>
+  <a href="#s2">2. Backend Core</a>
+  <a href="#s3">3. Data &amp; Workspace</a>
+  <a href="#s4">4. SDK / CLI / Apps</a>
+  <a href="#s5">5. Infra &amp; Tooling</a>
+  <a href="#sx">Cross-cutting Patterns</a>
+  <a href="#footer">Uncovered &amp; Open Questions</a>
+</nav>
+
+<!-- ============================================================
+     SCOPE 1: FRONTEND
+     ============================================================ -->
+<section class="scope s1" id="s1">
+  <h2>1. Frontend Application</h2>
+  <div class="subtitle">React 18 + Vite SPA, Jotai state, Apollo GraphQL, Linaria styling, Lingui i18n. Packages: <code>twenty-front</code>, <code>twenty-ui</code>, <code>twenty-front-component-renderer</code>.</div>
+  <table>
+    <thead><tr><th>Module</th><th>Purpose</th><th>Key files</th><th>Notable patterns</th><th>Open questions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">App Entry</td>
+        <td class="purpose">Root React component initializing Jotai store, error boundary, i18n, and providers.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/app/components/App.tsx">App.tsx:18</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/index.tsx">index.tsx:10</a></span>
+        </td>
+        <td class="patterns">Nested provider composition, I18nProvider, ErrorBoundary, Jotai store init.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Routing</td>
+        <td class="purpose">React Router v6 with lazy-loaded pages for auth, onboarding, object records.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/app/hooks/useCreateAppRouter.tsx">useCreateAppRouter.tsx:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/app/components/AppRouter.tsx">AppRouter.tsx:6</a></span>
+        </td>
+        <td class="patterns"><code>createBrowserRouter</code>, <code>lazy()</code> code-splitting, AppRouterProviders wrapper.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Apollo Client</td>
+        <td class="purpose">GraphQL client factory: error handling, token renewal, REST link, file uploads.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/apollo/services/apollo.factory.ts">apollo.factory.ts:68</a></span>
+        </td>
+        <td class="patterns">ApolloLink chain, ErrorLink, RetryLink, token-renewal deduplication, UploadHttpLink.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Auth State</td>
+        <td class="purpose">Jotai atoms for current user, workspace, tokens, sign-in modes, impersonation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/auth/states/currentUserState.ts">currentUserState.ts:18</a></span>
+        </td>
+        <td class="patterns"><code>createAtomState</code>, <code>currentUserState</code>, <code>tokenPairState</code>, <code>loginTokenState</code>.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Metadata Store</td>
+        <td class="purpose">Centralized Jotai cache for objects, fields, views, layouts, roles, webhooks with draft/current versioning.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/metadata-store/states/metadataStoreState.ts">metadataStoreState.ts:3</a></span>
+        </td>
+        <td class="patterns"><code>atomFamilyState</code>, draft/current/status tuple, <code>ALL_METADATA_ENTITY_KEYS</code>.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Record Store</td>
+        <td class="purpose">Jotai cache for ObjectRecord by ID with upsert, field-value queries, normalized relations.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/object-record/record-store/states/recordStoreFamilyState.ts">recordStoreFamilyState.ts:4</a></span>
+        </td>
+        <td class="patterns"><code>atomFamilyState</code>, selectors for field values and identifiers.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">State Utilities</td>
+        <td class="purpose">Typed-atom factories with optional localStorage/sessionStorage/cookie persistence.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/ui/utilities/state/jotai/utils/createAtomState.ts">createAtomState.ts:27</a></span>
+        </td>
+        <td class="patterns">Jotai atom, <code>atomWithStorage</code>, family atoms, <code>createJotaiCookieStorage</code>.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Theming</td>
+        <td class="purpose">Light/dark theme selection via Jotai, system-preference detection, twenty-ui ThemeProvider.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/ui/theme/components/BaseThemeProvider.tsx">BaseThemeProvider.tsx:17</a></span>
+        </td>
+        <td class="patterns"><code>persistedColorSchemeState</code>, <code>useSystemColorScheme</code>, twenty-ui ThemeProvider.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">i18n</td>
+        <td class="purpose">Lingui-based localization with generated catalogs and date-fns locale selection.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/localization/states/dateLocaleState.ts">dateLocaleState.ts:12</a></span>
+        </td>
+        <td class="patterns">Lingui I18nProvider, generated <code>.po</code>/<code>.ts</code> catalogs, per-user date-fns locale.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">UI Library</td>
+        <td class="purpose">Shared twenty-ui component library — theme constants, typography, colors, Mantine integration.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-ui/src/theme/index.ts">theme/index.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-ui/src/components">src/components</a></span>
+        </td>
+        <td class="patterns">Auto-generated theme constants (ACCENT/COLORS/FONTS/SHADOWS), Mantine, Linaria (zero-runtime CSS-in-JS).</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Navigation &amp; Command Menu</td>
+        <td class="purpose">Drawer navigation, command palette, keyboard shortcuts for workspace navigation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/navigation/components/MainNavigationDrawer.tsx">MainNavigationDrawer.tsx</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/command-menu/components/CommandMenuOpenContainer.tsx">CommandMenuOpenContainer.tsx</a></span>
+        </td>
+        <td class="patterns">Persisted "last visited view" per object, mobile drawer state, fuse.js search.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">Record Views</td>
+        <td class="purpose">Record table, board, kanban views with URL-encoded filters/sorts/grouping.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/views/utils/mapViewFieldsToColumnDefinitions.ts">mapViewFieldsToColumnDefinitions.ts</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/modules/object-record/record-table-widget">record-table-widget/</a></span>
+        </td>
+        <td class="patterns">Filter groups, JSON filter schemas, column definitions derived from view metadata.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">GraphQL Codegen</td>
+        <td class="purpose">TypeScript types/operations generated from GraphQL schema (queries, mutations, fragments).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front/src/generated/graphql.ts">generated/graphql.ts:1</a></span>
+        </td>
+        <td class="patterns">GraphQL Codegen (typescript + typescript-operations), TypedDocumentNode.</td>
+        <td class="questions">Separate metadata schema vs. graphql.ts — how synchronized?</td>
+      </tr>
+      <tr>
+        <td class="module">Component Renderer</td>
+        <td class="purpose">Sandboxed component execution for extensibility via Remote DOM + worker rendering.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-front-component-renderer/src/index.ts">renderer/index.ts:1</a></span>
+        </td>
+        <td class="patterns">Remote DOM, worker postMessage protocol, HTML element wrappers (HtmlDiv, HtmlButton, …).</td>
+        <td class="questions"></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     SCOPE 2: BACKEND CORE
+     ============================================================ -->
+<section class="scope s2" id="s2">
+  <h2>2. Backend Server — Core Runtime</h2>
+  <div class="subtitle">NestJS bootstrap, GraphQL/REST APIs, auth, queues, commands, MCP. Package: <code>twenty-server</code> (engine/api, engine/core-modules, queue-worker, command, filters).</div>
+  <table>
+    <thead><tr><th>Module</th><th>Purpose</th><th>Key files</th><th>Notable patterns</th><th>Open questions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">Bootstrap</td>
+        <td class="purpose">Boots NestJS app with sessions, file upload, logging, CORS.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/main.ts">main.ts:27</a></span>
+        </td>
+        <td class="patterns"><code>NestFactory.create()</code>, <code>graphqlUploadExpress</code>, express-session, UnhandledExceptionFilter.</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">AppModule</td>
+        <td class="purpose">Root module importing core engines, GraphQL surfaces, auth, APIs, conditional modules.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/app.module.ts">app.module.ts:49</a></span>
+        </td>
+        <td class="patterns"><code>GraphQLModule</code> + YogaDriver, per-route middleware (HydrateRequestFromToken, WorkspaceAuthContext).</td>
+        <td class="questions"></td>
+      </tr>
+      <tr>
+        <td class="module">GraphQL Core</td>
+        <td class="purpose">Code-first resolver schema with Yoga, context hydration, complexity validation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/api/graphql/graphql-config/graphql-config.service.ts">graphql-config.service.ts:37</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/api/graphql/core-graphql-api.module.ts">core-graphql-api.module.ts:9</a></span>
+        </td>
+        <td class="patterns">YogaDriver, <code>useDirectExecution</code>, GraphQL error handler hook, Sentry tracing, DataloaderService.</td>
+        <td class="questions">Exact field-complexity enforcement strategy?</td>
+      </tr>
+      <tr>
+        <td class="module">Authentication</td>
+        <td class="purpose">JWT, OAuth2 (Google/Microsoft), SAML, SSO, refresh tokens via Passport strategies.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/auth/auth.module.ts">auth.module.ts:82</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts">jwt.auth.strategy.ts:1</a></span>
+        </td>
+        <td class="patterns">Passport JWT/Google/Microsoft/SAML, AccessTokenService, RefreshTokenService, SSOAuthService.</td>
+        <td class="questions">Token rotation / revocation mechanism?</td>
+      </tr>
+      <tr>
+        <td class="module">JWT &amp; Tokens</td>
+        <td class="purpose">Centralized JWT key rotation, verification, lifecycle (access/refresh/login/transient).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts">jwt.module.ts:22</a></span>
+        </td>
+        <td class="patterns"><code>NestJwtModule.registerAsync</code>, JwtWrapperService, SigningKeyRotationService, RotateSigningKeysCronJob.</td>
+        <td class="questions">Legacy ES256 algorithm migration?</td>
+      </tr>
+      <tr>
+        <td class="module">REST API</td>
+        <td class="purpose">Unified REST handlers for CRUD/merge on workspace entities.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/api/rest/core/rest-api-core.module.ts">rest-api-core.module.ts:34</a></span>
+        </td>
+        <td class="patterns">Handler pattern (FindMany, CreateOne, …), RestCoreMiddleware, restToCommonArgs adapter.</td>
+        <td class="questions">TwentyORM migration status per endpoint?</td>
+      </tr>
+      <tr>
+        <td class="module">Message Queue</td>
+        <td class="purpose">Async job queue with fast/slow priority, cron scheduling, BullMQ or Sync driver.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/message-queue/message-queue.module.ts">message-queue.module.ts:14</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/message-queue/services/message-queue.service.ts">message-queue.service.ts:20</a></span>
+        </td>
+        <td class="patterns">BullMQDriver (Redis), <code>@Processor</code>/<code>@Process</code> decorators, MessageQueue enum (email/webhook/…).</td>
+        <td class="questions">Retry/DLQ strategy?</td>
+      </tr>
+      <tr>
+        <td class="module">Queue Worker</td>
+        <td class="purpose">Standalone NestJS process consuming queues and running registered job handlers.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/queue-worker/queue-worker.ts">queue-worker.ts:9</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/queue-worker/queue-worker.module.ts">queue-worker.module.ts:10</a></span>
+        </td>
+        <td class="patterns"><code>NestFactory.createApplicationContext</code>, <code>MessageQueueModule.registerExplorer()</code>.</td>
+        <td class="questions">Job context isolation guarantees?</td>
+      </tr>
+      <tr>
+        <td class="module">Instance Commands</td>
+        <td class="purpose">Versioned upgrade commands via decorator + timestamp registry.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator.ts">registered-instance-command.decorator.ts:20</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/database/commands">database/commands/</a></span>
+        </td>
+        <td class="patterns"><code>@RegisteredInstanceCommand(version, timestamp, {type: 'fast'|'slow'})</code>, nest-commander CLI.</td>
+        <td class="questions">Rollback / cross-version dep ordering?</td>
+      </tr>
+      <tr>
+        <td class="module">Auth Guards</td>
+        <td class="purpose">NestJS CanActivate guards: JWT, workspace context, feature flags, permissions.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/guards/jwt-auth.guard.ts">jwt-auth.guard.ts:15</a></span>
+        </td>
+        <td class="patterns"><code>JwtAuthGuard.canActivate()</code>, <code>AccessTokenService.validateTokenByRequest()</code>, workspace metadata version cache check.</td>
+        <td class="questions">Custom permission guard evaluation model?</td>
+      </tr>
+      <tr>
+        <td class="module">Exception Handling</td>
+        <td class="purpose">Global filter + pluggable driver (Sentry/console) with HTTP-context preservation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/filters/unhandled-exception.filter.ts">unhandled-exception.filter.ts:14</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/exception-handler/exception-handler.module.ts">exception-handler.module.ts:20</a></span>
+        </td>
+        <td class="patterns"><code>@Catch()</code> filter, ExceptionHandlerDriver (Sentry/Console), <code>APP_FILTER</code> provider.</td>
+        <td class="questions">Sentry env/release tagging strategy?</td>
+      </tr>
+      <tr>
+        <td class="module">Logging</td>
+        <td class="purpose">Structured logging with pluggable driver, log levels, buffer mode.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/logger/logger.module.ts">logger.module.ts:22</a></span>
+        </td>
+        <td class="patterns"><code>LoggerModule.forRootAsync()</code>, <code>LoggerDriverType.CONSOLE</code>, <code>app.useLogger()</code>.</td>
+        <td class="questions">Correlation-ID propagation?</td>
+      </tr>
+      <tr>
+        <td class="module">Email &amp; File Storage</td>
+        <td class="purpose">Pluggable email drivers (SendGrid/Mailgun/SMTP) and storage backends (S3/local/R2).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/email/email.module.ts">email.module.ts:9</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/file-storage/file-storage.module.ts">file-storage.module.ts:11</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/email/email-sender.job.ts">email-sender.job.ts:8</a></span>
+        </td>
+        <td class="patterns">DriverFactory pattern (Email/FileStorage), <code>EmailSenderJob</code> as BullMQ processor.</td>
+        <td class="questions">Pre-signed URL expiration policy?</td>
+      </tr>
+      <tr>
+        <td class="module">MCP API</td>
+        <td class="purpose">Model Context Protocol endpoint for AI agents/tools with auth + tool execution.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/api/mcp/mcp.module.ts">mcp.module.ts:18</a></span>
+        </td>
+        <td class="patterns">McpCoreController, McpAuthGuard, McpToolExecutorService, ToolProviderModule, SkillModule.</td>
+        <td class="questions">Tool param validation / sandboxing?</td>
+      </tr>
+      <tr>
+        <td class="module">CoreEngineModule</td>
+        <td class="purpose">Aggregation of 60+ specialized core modules (auth, billing, file, email, search, workflow, …).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/core-engine.module.ts">core-engine.module.ts:84</a></span>
+        </td>
+        <td class="patterns">Dynamic module imports via factory fns, <code>APP_FILTER</code> override for billing, EventEmitter wildcard.</td>
+        <td class="questions">Module init order dependencies?</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     SCOPE 3: BACKEND DATA / WORKSPACE
+     ============================================================ -->
+<section class="scope s3" id="s3">
+  <h2>3. Backend — Data Layer &amp; Multi-Tenancy</h2>
+  <div class="subtitle">How Twenty stores per-workspace data, manages metadata, generates dynamic schemas, runs migrations. Package: <code>twenty-server</code> (engine/workspace-manager, engine/twenty-orm, engine/metadata-modules, modules/*) + <code>twenty-shared</code>.</div>
+  <table>
+    <thead><tr><th>Module</th><th>Purpose</th><th>Key files</th><th>Notable patterns</th><th>Open questions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">WorkspaceManager</td>
+        <td class="purpose">Orchestrates workspace lifecycle — schema creation, metadata init, role/permission setup, standard objects.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-manager/workspace-manager.service.ts">workspace-manager.service.ts:35</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/services/twenty-standard-application.service.ts">twenty-standard-application.service.ts:1</a></span>
+        </td>
+        <td class="patterns">Per-workspace schema via <code>createWorkspaceDBSchema()</code>, injected WorkspaceDataSourceService.</td>
+        <td class="questions">How are custom objects initialized vs. standard?</td>
+      </tr>
+      <tr>
+        <td class="module">WorkspaceDataSource</td>
+        <td class="purpose">Creates and manages per-workspace Postgres schemas using base36-encoded UUIDs; enforces DDL locking.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-datasource/workspace-datasource.service.ts">workspace-datasource.service.ts:56</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-datasource/utils/get-workspace-schema-name.util.ts">get-workspace-schema-name.util.ts:3</a></span>
+        </td>
+        <td class="patterns">Schema name <code>workspace_${uuidToBase36(id)}</code>, <code>assertDDLNotLocked</code> guard, queryRunner-based DDL.</td>
+        <td class="questions">Hot-upgrade protocol that locks DDL?</td>
+      </tr>
+      <tr>
+        <td class="module">TwentyORM EntityManager</td>
+        <td class="purpose">TypeORM wrapper giving workspace-aware repository access, permission filtering, event emission.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/twenty-orm/entity-manager/workspace-entity-manager.ts">workspace-entity-manager.ts:76</a></span>
+        </td>
+        <td class="patterns">Extends TypeORM EntityManager with WorkspaceAuthContext, permission bypass options.</td>
+        <td class="questions">Row-level vs object-level permission intersection logic?</td>
+      </tr>
+      <tr>
+        <td class="module">EntitySchemaFactory</td>
+        <td class="purpose">Dynamically generates TypeORM EntitySchema from metadata, binding schema and table names.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/twenty-orm/factories/entity-schema.factory.ts">entity-schema.factory.ts:22</a></span>
+        </td>
+        <td class="patterns">EntitySchemaColumnFactory + EntitySchemaRelationFactory composition, <code>computeTableName(isCustom)</code>.</td>
+        <td class="questions">Custom-object naming convention?</td>
+      </tr>
+      <tr>
+        <td class="module">ObjectMetadata</td>
+        <td class="purpose">Per-workspace object definitions (name, fields, icons, permissions, custom-vs-standard flag).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/object-metadata/object-metadata.entity.ts">object-metadata.entity.ts:22</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/object-metadata/object-metadata.service.ts">object-metadata.service.ts:55</a></span>
+        </td>
+        <td class="patterns"><code>@Entity('objectMetadata')</code>, unique (nameSingular, workspaceId), JSONB <code>standardOverrides</code>.</td>
+        <td class="questions">How are standard overrides applied during schema gen?</td>
+      </tr>
+      <tr>
+        <td class="module">FieldMetadata</td>
+        <td class="purpose">Typed fields within objects (TEXT, RELATION, CURRENCY, MORPH_RELATION, …) with type-specific settings.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/field-metadata/field-metadata.entity.ts">field-metadata.entity.ts:38</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/field-metadata/services/field-metadata.service.ts">field-metadata.service.ts:36</a></span>
+        </td>
+        <td class="patterns">Unique (name, objectMetadataId, workspaceId), JSONB settings, MORPH_RELATION with morphId FK.</td>
+        <td class="questions">MORPH_RELATION circular references?</td>
+      </tr>
+      <tr>
+        <td class="module">WorkspaceMigration</td>
+        <td class="purpose">Coordinates schema changes via 30+ action builders, validation, and an orchestrator.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-manager/workspace-migration/workspace-migration-builder/workspace-migration-builder.module.ts">workspace-migration-builder.module.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-manager/workspace-migration/services/workspace-migration-build-orchestrator.service.ts">workspace-migration-build-orchestrator.service.ts:1</a></span>
+        </td>
+        <td class="patterns">Builder pattern (Object/Field/Index/Permission actions), validation pre-execution, atomic orchestration.</td>
+        <td class="questions">Cross-workspace concurrency control?</td>
+      </tr>
+      <tr>
+        <td class="module">Permissions &amp; Roles</td>
+        <td class="purpose">RBAC: role flags, role↔object permissions, role↔user/API-key assignments, cached permission service.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/role/role.entity.ts">role.entity.ts:20</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/permissions/permissions.service.ts">permissions.service.ts:30</a></span>
+        </td>
+        <td class="patterns">RoleEntity boolean flags (<code>canUpdateAllSettings</code>, <code>canReadAllObjectRecords</code>, …), UserRoleService.</td>
+        <td class="questions">Field permissions inherited from object?</td>
+      </tr>
+      <tr>
+        <td class="module">Object &amp; Field Permissions</td>
+        <td class="purpose">Fine-grained CRUD rights per role×object, plus per-field gates.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/object-permission/object-permission.entity.ts">object-permission.entity.ts:18</a></span>
+        </td>
+        <td class="patterns">Unique (objectMetadataId, roleId), boolean canRead/Update/Destroy, FieldPermissionEntity for field gates.</td>
+        <td class="questions">Field-level visibility granularity?</td>
+      </tr>
+      <tr>
+        <td class="module">FlatEntity Cache</td>
+        <td class="purpose">Caches denormalized "flat" metadata trees to avoid repeated lookups per request.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service.ts">workspace-many-or-all-flat-entity-maps-cache.service.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type.ts">flat-object-metadata.type.ts:1</a></span>
+        </td>
+        <td class="patterns">FlatObjectMetadata / FlatFieldMetadata types, workspace-scoped TTL, atomic refresh on mutation.</td>
+        <td class="questions">Cache invalidation fan-out across connections?</td>
+      </tr>
+      <tr>
+        <td class="module">Standard Objects</td>
+        <td class="purpose">CRM domain entities (Company, Person, Opportunity, Note, Task, …) as TypeScript workspace-entity classes.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/modules/company/standard-objects/company.workspace-entity.ts">company.workspace-entity.ts:27</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/modules/person/standard-objects/person.workspace-entity.ts">person.workspace-entity.ts:35</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/modules/opportunity/standard-objects/opportunity.workspace-entity.ts">opportunity.workspace-entity.ts:24</a></span>
+        </td>
+        <td class="patterns">Extend BaseWorkspaceEntity, typed metadata (FullName, Currency, Links, …), <code>SEARCH_FIELDS_FOR_*</code> constants.</td>
+        <td class="questions">TS_VECTOR sync with field updates?</td>
+      </tr>
+      <tr>
+        <td class="module">RegisteredWorkspaceCommand</td>
+        <td class="purpose">Decorator-driven versioned workspace-level migrations (fast vs slow categories).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator.ts">registered-workspace-command.decorator.ts:11</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/database/commands/run-instance-commands.command.ts">run-instance-commands.command.ts:20</a></span>
+        </td>
+        <td class="patterns"><code>@RegisteredWorkspaceCommand(version, timestamp)</code>, Reflect-metadata discovery, fast/slow split.</td>
+        <td class="questions">Mid-execution rollback semantics?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-shared Types</td>
+        <td class="purpose">Cross-package type definitions: FieldMetadataType, RestrictedFieldPermissions, complex field metadata.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-shared/src/types/FieldMetadataType.ts">FieldMetadataType.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-shared/src/types/RestrictedFieldPermissions.ts">RestrictedFieldPermissions.ts:1</a></span>
+        </td>
+        <td class="patterns">FieldMetadataType enum, structured metadata types (Actor, Currency, Address, Links).</td>
+        <td class="questions">Versioned type contracts across major versions?</td>
+      </tr>
+      <tr>
+        <td class="module">Workspace Entity</td>
+        <td class="purpose">Core-schema entity for workspace state (activation status, default role, databaseSchema).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/core-modules/workspace/workspace.entity.ts">workspace.entity.ts:64</a></span>
+        </td>
+        <td class="patterns"><code>@Entity('workspace', schema: 'core')</code>, status enum (PENDING_CREATION → ACTIVE/SUSPENDED).</td>
+        <td class="questions">Suspension/reactivation workflow?</td>
+      </tr>
+      <tr>
+        <td class="module">Object Migration Builder</td>
+        <td class="purpose">Specialized builder for object create/update/delete actions with validation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-server/src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/workspace-migration-object-actions-builder.service.ts">workspace-migration-object-actions-builder.service.ts:12</a></span>
+        </td>
+        <td class="patterns">Extends <code>WorkspaceEntityMigrationBuilderService&lt;'objectMetadata'&gt;</code>, FlatObjectMetadataValidatorService.</td>
+        <td class="questions">Renames handled as update or delete+create?</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     SCOPE 4: SDK / CLI / APPS
+     ============================================================ -->
+<section class="scope s4" id="s4">
+  <h2>4. Developer SDK, CLI &amp; Apps</h2>
+  <div class="subtitle">The "build/ship/version your CRM as code" surface — SDK, scaffolding CLI, example apps, integrations.</div>
+  <table>
+    <thead><tr><th>Module</th><th>Purpose</th><th>Key files</th><th>Notable patterns</th><th>Open questions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">twenty-sdk</td>
+        <td class="purpose">Unified SDK: CLI, define-objects/fields/logic-functions-as-code, front-component, billing operations.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-sdk/src/cli/cli.ts">cli.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-sdk/src/sdk/define/index.ts">define/index.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-sdk/src/cli/operations/index.ts">operations/index.ts:1</a></span>
+        </td>
+        <td class="patterns">Commander CLI; defineEntity validation; multi-export (billing, define, front-component, logic-function, …); CLI ops (build/deploy/dev-once/install/publish/uninstall).</td>
+        <td class="questions">Custom genql GraphQL codegens beyond public schema?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-client-sdk</td>
+        <td class="purpose">Low-level GraphQL client SDK with generated Core + Metadata API clients.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-client-sdk/src/core/index.ts">core/index.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-client-sdk/src/metadata/index.ts">metadata/index.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-client-sdk/src/generate/index.ts">generate/index.ts:1</a></span>
+        </td>
+        <td class="patterns">genql codegen; dual Core/Metadata API; type-safe schema exports.</td>
+        <td class="questions">Schema-update propagation to consumers?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-cli</td>
+        <td class="purpose">Deprecated stub redirecting to twenty-sdk.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-cli/package.json">package.json:1</a></span>
+        </td>
+        <td class="patterns">Deprecation signposting.</td>
+        <td class="questions">When is final removal scheduled?</td>
+      </tr>
+      <tr>
+        <td class="module">create-twenty-app</td>
+        <td class="purpose">Scaffolding CLI for new apps with docker-based local dev and auth selection.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/create-twenty-app/src/cli.ts">cli.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/create-twenty-app/src/create-app.command.ts">create-app.command.ts:1</a></span>
+        </td>
+        <td class="patterns">Commander CLI; docker image pull + server startup; OAuth vs apiKey selection; fs-extra templates.</td>
+        <td class="questions">Template versioning relative to CLI release?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-zapier</td>
+        <td class="purpose">Zapier-platform-core integration: auth, triggers, create actions backed by GraphQL.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-zapier/src/index.ts">index.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-zapier/src/authentication.ts">authentication.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-zapier/src/creates/crud_record.ts">crud_record.ts</a></span>
+        </td>
+        <td class="patterns">Zapier authentication/triggers/creates convention; <code>requestDb</code> GraphQL helper; apiKey + apiUrl for self-hosting.</td>
+        <td class="questions">Schema sync of trigger payloads?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-oxlint-rules</td>
+        <td class="purpose">Custom Oxlint plugin enforcing Twenty conventions (naming, boundaries, structure).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-oxlint-rules/oxlint-plugin.ts">oxlint-plugin.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-oxlint-rules/rules/enforce-module-boundaries.ts">enforce-module-boundaries.ts</a></span>
+        </td>
+        <td class="patterns"><code>definePlugin</code>; 16+ rules incl. component-props-naming, folder-structure, no-hardcoded-colors, no-jotai-store-in-selector.</td>
+        <td class="questions">Distributed as npm pkg or monorepo-only?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-apps</td>
+        <td class="purpose">Example + internal apps showing SDK usage (Slack, Discord, Linear, Fireflies, exa, hello-world).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-apps/examples/hello-world/src/application-config.ts">hello-world/application-config.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-apps/internal/twenty-slack/src/application.config.ts">twenty-slack/application.config.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-apps/internal/twenty-slack/src/logic-functions/slack-post-message.ts">slack-post-message.ts</a></span>
+        </td>
+        <td class="patterns"><code>defineApplication</code> config; modular dirs (objects, fields, logic-functions, front-components, page-layouts, roles, skills, agents); OAuth + webhook logic functions.</td>
+        <td class="questions">Auto-deploy vs manual? Versioning?</td>
+      </tr>
+      <tr>
+        <td class="module">twenty-claude-skills</td>
+        <td class="purpose">Claude skills (prompt templates) for working with Twenty.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-claude-skills/package.json">package.json:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-claude-skills/skills">skills/</a></span>
+        </td>
+        <td class="patterns">Skills-as-markdown.</td>
+        <td class="questions">Full set of skills? Dynamic loading?</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     SCOPE 5: INFRA / TOOLING
+     ============================================================ -->
+<section class="scope s5" id="s5">
+  <h2>5. Infrastructure, CI/CD, Docs &amp; Tooling</h2>
+  <div class="subtitle">Build orchestration, Docker, Helm, GitHub Actions, marketing website, docs site, emails, e2e tests, dev env, MCP config.</div>
+  <table>
+    <thead><tr><th>Module</th><th>Purpose</th><th>Key files</th><th>Notable patterns</th><th>Open questions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">Nx Workspace</td>
+        <td class="purpose">Centralizes build orchestration, target defaults, caching across the monorepo.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/nx.json">nx.json:32</a></span>
+        </td>
+        <td class="patterns"><code>dependsOn</code> chains, input/output fingerprinting, cacheableOperations, Oxlint+Oxfmt, SWC.</td>
+        <td class="questions">Cache hit/miss visibility in CI?</td>
+      </tr>
+      <tr>
+        <td class="module">Docker Compose</td>
+        <td class="purpose">Orchestrates containerized stack (server, worker, Postgres, Redis) for dev and prod.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/docker-compose.yml">docker-compose.yml:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/docker-compose.dev.yml">docker-compose.dev.yml:1</a></span>
+        </td>
+        <td class="patterns">Health checks, volume persistence, env templating; dev variant ships just Postgres+Redis.</td>
+        <td class="questions">Migration state across container restarts?</td>
+      </tr>
+      <tr>
+        <td class="module">Dockerfile</td>
+        <td class="purpose">Multi-stage production image with separate front/server dep stages and slim runtime.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/twenty/Dockerfile">Dockerfile:1</a></span>
+        </td>
+        <td class="patterns">Four stages (front-deps, server-deps, twenty-server-build, twenty-front-build); Lingui extract/compile; .d.ts &amp; test stripping.</td>
+        <td class="questions">Sentry source-map upload step?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Server</td>
+        <td class="purpose">Build + test pipeline for twenty-server with caching and dep validation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-server.yaml">ci-server.yaml:1</a></span>
+        </td>
+        <td class="patterns">Changed-files gate, twenty-shared pre-build, yarn workspace focus.</td>
+        <td class="questions">Cache scope per branch vs main?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Front</td>
+        <td class="purpose">twenty-front validation: lint, typecheck, Storybook, Chromatic visual regression.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-front.yaml">ci-front.yaml:1</a></span>
+        </td>
+        <td class="patterns">Storybook pre-build cache, NODE_OPTIONS memory tuning, Chromatic integration.</td>
+        <td class="questions">Story sync with components?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Docker Compose Test</td>
+        <td class="purpose">Validates docker-compose.yml by patching to build-from-source and smoke-testing.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-test-docker-compose.yaml">ci-test-docker-compose.yaml:1</a></span>
+        </td>
+        <td class="patterns">yq manifest patching, dynamic .env with random secrets, curl health-poll.</td>
+        <td class="questions">Coverage for orchestration failure modes?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Emails</td>
+        <td class="purpose">Builds twenty-emails (React Email) and validates preview server.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-emails.yaml">ci-emails.yaml:1</a></span>
+        </td>
+        <td class="patterns">Vite + Lingui i18n plugin, preview server boot + curl health check.</td>
+        <td class="questions">Per-locale template testing?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Website</td>
+        <td class="purpose">Lint/typecheck/test for twenty-website Next.js + Cloudflare build.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-website.yaml">ci-website.yaml:1</a></span>
+        </td>
+        <td class="patterns">Matrix strategy, opennextjs Cloudflare target, Lingui/Strapi i18n.</td>
+        <td class="questions">KV store / env var mgmt across envs?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Docs</td>
+        <td class="purpose">Mintlify docs validation (schema, navigation, markdown lint).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-docs.yaml">ci-docs.yaml:1</a></span>
+        </td>
+        <td class="patterns">Mintlify schema + navigation.json, Oxlint markdown, JSON i18n segments.</td>
+        <td class="questions">Untranslated section handling?</td>
+      </tr>
+      <tr>
+        <td class="module">CD: Release &amp; Deploy</td>
+        <td class="purpose">Versioned release PRs, tag-based GitHub releases, cross-repo dispatch to twenty-infra.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-release-create.yaml">ci-release-create.yaml:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/cd-deploy-main.yaml">cd-deploy-main.yaml:1</a></span>
+        </td>
+        <td class="patterns">version.txt as source of truth, create-pull-request action, repository_dispatch to twenty-infra.</td>
+        <td class="questions">Auto changelog? twenty-infra orchestration?</td>
+      </tr>
+      <tr>
+        <td class="module">CI: Breaking Changes</td>
+        <td class="purpose">Compares GraphQL + OpenAPI schemas across PRs to detect API breaks.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.github/workflows/ci-breaking-changes.yaml">ci-breaking-changes.yaml:1</a></span>
+        </td>
+        <td class="patterns">Dual server ports (main vs PR), Postgres service, schema diff, PR comment reporter.</td>
+        <td class="questions">Deprecation vs breaking-change taxonomy?</td>
+      </tr>
+      <tr>
+        <td class="module">Helm Chart</td>
+        <td class="purpose">Kubernetes manifest for server, worker, optional Postgres/Redis.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/helm/twenty/Chart.yaml">Chart.yaml:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/helm/twenty/values.yaml">values.yaml</a></span>
+        </td>
+        <td class="patterns">Helm v2 API, server+worker split, templated values.schema.json.</td>
+        <td class="questions">Kustomize overlays per env?</td>
+      </tr>
+      <tr>
+        <td class="module">Emails (React Email)</td>
+        <td class="purpose">Reusable transactional email templates with Lingui i18n.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-emails/src/components/BaseEmail.tsx">BaseEmail.tsx:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-emails/vite.config.ts">vite.config.ts</a></span>
+        </td>
+        <td class="patterns">React Email 0.5.3, preview-server, Vite + SWC, locale-aware components.</td>
+        <td class="questions">Template versioning / rollback?</td>
+      </tr>
+      <tr>
+        <td class="module">E2E Tests</td>
+        <td class="purpose">Playwright end-to-end suite for auth, workflows, UI flows with traces/screenshots.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-e2e-testing/playwright.config.ts">playwright.config.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-e2e-testing/tests/workflow-creation.spec.ts">workflow-creation.spec.ts</a></span>
+        </td>
+        <td class="patterns">Playwright 1.56, single worker, on-failure traces, setup fixtures, GitHub reporter.</td>
+        <td class="questions">Flaky-test quarantine policy?</td>
+      </tr>
+      <tr>
+        <td class="module">Marketing Website</td>
+        <td class="purpose">Next.js 16 site with Cloudflare deployment, Linaria CSS, Lingui i18n.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-website/next.config.ts">next.config.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-website/package.json">package.json:1</a></span>
+        </td>
+        <td class="patterns">opennextjs-cloudflare adapter, next-with-linaria, Stripe, sharp image opt.</td>
+        <td class="questions">Static asset caching strategy?</td>
+      </tr>
+      <tr>
+        <td class="module">Docs Site (Mintlify)</td>
+        <td class="purpose">Multi-language tech docs (en, fr, de, ja, pt) with Crowdin sync.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docs/docs.json">docs.json:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docs/navigation/base-structure.json">base-structure.json</a></span>
+        </td>
+        <td class="patterns">Mintlify almond theme, per-locale navigation templates, fix-links script.</td>
+        <td class="questions">Missing-translation detection?</td>
+      </tr>
+      <tr>
+        <td class="module">Dev Utilities (Danger)</td>
+        <td class="purpose">Release scripts, Danger PR validation, translation/docs QA automation.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-utils/dangerfile.ts">dangerfile.ts:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-utils/package.json">package.json:1</a></span>
+        </td>
+        <td class="patterns">Danger plugin for package.json/yarn.lock checks, CLA, translation QA, Crowdin helpers.</td>
+        <td class="questions">SAST/dep-audit integration?</td>
+      </tr>
+      <tr>
+        <td class="module">MCP Config</td>
+        <td class="purpose">Configures Model Context Protocol servers (Postgres, Playwright, Context7).</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.mcp.json">.mcp.json:1</a></span>
+        </td>
+        <td class="patterns">stdio transport, PG_DATABASE_URL from env, headless Playwright, Upstash Context7.</td>
+        <td class="questions">Credential rotation w/o restart?</td>
+      </tr>
+      <tr>
+        <td class="module">Cursor / Claude Rules</td>
+        <td class="purpose">Cursor dev container spec + Claude rules for consistent agent behavior.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.cursor/Dockerfile">.cursor/Dockerfile:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/.cursor/rules">.cursor/rules/</a></span>
+        </td>
+        <td class="patterns">nvm install from .nvmrc; image bundles git/make/psql/docker; rules cover architecture, migrations, SDK, translations.</td>
+        <td class="questions">Canonical dev-env doc?</td>
+      </tr>
+      <tr>
+        <td class="module">Docker Makefile</td>
+        <td class="purpose">Local dev targets (postgres-on-docker, compose-up) and prod build orchestration.</td>
+        <td class="files">
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/Makefile">Makefile:1</a></span>
+          <span class="file-line"><a href="file:///workspaces/workshop-thin-repo/workshop/twenty/packages/twenty-docker/scripts/1-click.sh">1-click.sh</a></span>
+        </td>
+        <td class="patterns">PLATFORM/TAG vars, docker network mgmt, compose patching, health checks.</td>
+        <td class="questions">Base-image sync between local/prod?</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     CROSS-CUTTING PATTERNS
+     ============================================================ -->
+<section class="scope sx" id="sx">
+  <h2>Cross-Cutting Patterns</h2>
+  <div class="subtitle">Conventions observed by multiple subagents across scopes.</div>
+  <table>
+    <thead><tr><th>Pattern</th><th>Where it appears</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="module">Decorator-driven discovery</td>
+        <td>Backend Core + Data Layer</td>
+        <td><code>@RegisteredInstanceCommand</code> / <code>@RegisteredWorkspaceCommand</code> / NestJS <code>@Processor</code>+<code>@Process</code> all rely on Reflect-metadata for runtime discovery instead of explicit registration tables.</td>
+      </tr>
+      <tr>
+        <td class="module">Pluggable driver factories</td>
+        <td>Backend Core (email, file-storage, logger, exception-handler, message-queue)</td>
+        <td>Each cross-cutting concern is a NestJS dynamic module configured by a factory that picks an implementation (SendGrid/SMTP/Mailgun, S3/local/R2, Console/Sentry, BullMQ/Sync).</td>
+      </tr>
+      <tr>
+        <td class="module">Per-workspace schema isolation</td>
+        <td>Data Layer</td>
+        <td>Every workspace gets its own Postgres schema <code>workspace_${base36(id)}</code>; metadata lives in <code>metadata</code> schema, accounts in <code>core</code>.</td>
+      </tr>
+      <tr>
+        <td class="module">Lingui i18n end-to-end</td>
+        <td>Frontend + Emails + Website + Docs</td>
+        <td>Same Lingui catalog format flows through SPA, transactional emails, marketing site, and docs site — with Crowdin as the translation pipeline.</td>
+      </tr>
+      <tr>
+        <td class="module">Jotai atom families with persistence</td>
+        <td>Frontend</td>
+        <td>Pervasive use of <code>atomFamilyState</code> + optional <code>atomWithStorage</code> (localStorage / sessionStorage / cookie) instead of Redux/Context.</td>
+      </tr>
+      <tr>
+        <td class="module">Builder pattern with validation</td>
+        <td>Data Layer (migrations) + Frontend (views)</td>
+        <td>Workspace migrations and record-view definitions are both constructed by specialized builder services that validate before emitting actions.</td>
+      </tr>
+      <tr>
+        <td class="module">Generated-code as a first-class artifact</td>
+        <td>Frontend (GraphQL Codegen), SDK (genql), UI library (theme constants), i18n (.po → .ts)</td>
+        <td>Multiple packages ship a <code>generated/</code> directory checked into git and refreshed by an Nx target.</td>
+      </tr>
+      <tr>
+        <td class="module">Nx target chaining</td>
+        <td>All packages</td>
+        <td>twenty-shared must build before twenty-front / twenty-server; Nx <code>dependsOn</code> enforces order and enables remote-cacheable steps.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer id="footer">
+  <h3>Not Covered in This Map</h3>
+  <ul>
+    <li><code>architecture-output/</code> — sibling output dir, not part of the runtime application.</li>
+    <li><code>.yarn/</code>, <code>node_modules/</code>, <code>yarn.lock</code>, <code>.yarnrc.yml</code>, <code>yarn.config.cjs</code> — package-manager state.</li>
+    <li><code>.nx/</code> cache, <code>.nvmrc</code>, <code>.gitattributes</code>, <code>.gitignore</code>, <code>.dockerignore</code>, <code>jest.preset.js</code>, <code>tsconfig.base.json</code>, <code>.oxfmtrc.jsonc</code> — config/glue files.</li>
+    <li><code>.env</code> — local secrets, intentionally uncovered.</li>
+    <li><code>.vscode/</code> — editor settings.</li>
+    <li><code>twenty-server/src/engine/workspace-eventbus</code>, billing module internals, search/full-text module, workflow engine details, agent/AI subsystems — only surfaced at the module-aggregation level (CoreEngineModule); not individually decomposed.</li>
+    <li>Per-app internal contents of <code>twenty-apps/internal/{discord,linear,fireflies,exa,call-recording}</code> beyond the Slack representative example.</li>
+    <li>Storybook stories and unit-test trees for most packages — they exist alongside their components but aren't broken out as separate modules.</li>
+  </ul>
+
+  <h3>Open Questions (Aggregated)</h3>
+  <ul>
+    <li>Front: how is the generated metadata GraphQL schema kept in sync with <code>generated/graphql.ts</code>?</li>
+    <li>Core: field-complexity enforcement, token rotation/revocation, legacy ES256 migration, REST-vs-TwentyORM cutover, retry/DLQ strategy, job context isolation, rollback ordering across instance commands, permission guard evaluation model, Sentry release tagging, correlation-ID propagation, pre-signed URL TTL, MCP tool sandboxing, module init order.</li>
+    <li>Data: custom-vs-standard object initialization split, hot-upgrade DDL-lock protocol, row vs object permission intersection, custom-object table naming, standard-overrides application, MORPH_RELATION circularity, cross-workspace migration concurrency, field-permission inheritance, FlatEntity cache invalidation fan-out, TS_VECTOR sync, workspace-command mid-execution rollback, type-contract versioning across major releases, suspension/reactivation workflow, object-rename strategy.</li>
+    <li>SDK/Apps: custom genql codegens, schema-update propagation, twenty-cli removal date, template versioning, Zapier payload sync, Oxlint rules distribution, twenty-apps auto-deploy &amp; versioning, full claude-skills inventory.</li>
+    <li>Infra: CI cache scoping per branch, Storybook story drift, docker orchestration failure-mode coverage, per-locale email tests, Cloudflare env mgmt, untranslated-doc detection, automated changelog, twenty-infra deployment internals, deprecation-vs-breaking-change taxonomy, kustomize overlays, email template rollback, flaky-test quarantine, static asset caching, missing translation detection, SAST/dep-audit, MCP credential rotation, canonical dev-env doc, base-image sync.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Note on file:// links:</strong> Chrome and Edge block <code>file://</code> → <code>file://</code> navigation by default. To enable click-through, launch the browser with <code>--allow-file-access-from-files</code> and an isolated profile, e.g. <code>chrome --allow-file-access-from-files --user-data-dir=/tmp/twenty-arch ./docs/architecture-map.html</code>. Firefox respects <code>file://</code> links by default; Safari requires "Disable Local File Restrictions" in the Develop menu.
+  </div>
+
+  <div id="link-validation" class="note" style="background:#e6f5ea;border-left-color:#1f8a40;color:#0c4421;margin-top:10px;">
+    <strong>Link validation:</strong> 117 / 117 <code>file://</code> links resolve on disk (100%). Validated 2026-05-27 against working tree at <code>/workspaces/workshop-thin-repo/workshop/twenty</code>.
+  </div>
+</footer>
+
+</body>
+</html>
